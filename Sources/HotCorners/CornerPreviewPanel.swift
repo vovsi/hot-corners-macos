@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// A small floating card that appears near the screen corner the user is
 /// hovering, showing which app will launch. Clicking it confirms the launch.
@@ -12,7 +13,8 @@ final class CornerPreviewPanel: NSPanel {
     /// Fraction of the card kept on-screen at rest; the remainder hangs past
     /// the physical screen edge, as if the card is emerging from behind the
     /// monitor's bezel.
-    private let visibleFraction: CGFloat = 0.8
+    static let visibleFraction: CGFloat = 0.8
+    private let visibleFraction = CornerPreviewPanel.visibleFraction
     private let corner: Corner
     private let restingOrigin: NSPoint
     private let offscreenOrigin: NSPoint
@@ -38,7 +40,7 @@ final class CornerPreviewPanel: NSPanel {
         }
     }
 
-    init(corner: Corner, icon: NSImage?, screenFrame: NSRect) {
+    init(corner: Corner, icon: NSImage?, screenFrame: NSRect, screenCornerRadius: CGFloat = 0) {
         self.corner = corner
         let scale = CGFloat(SettingsStore.shared.cardScale)
         let previewSize = NSSize(width: CornerPreviewPanel.baseSize * scale, height: CornerPreviewPanel.baseSize * scale)
@@ -57,14 +59,22 @@ final class CornerPreviewPanel: NSPanel {
 
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = true
+        // The glass card brings its own soft shadow; a window shadow computed from
+        // the semi-transparent content would ring it with grey.
+        hasShadow = SettingsStore.shared.cardTheme != .glass
         level = .popUpMenu
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
         alphaValue = 1
 
-        let view = CornerPreviewView(frame: NSRect(origin: .zero, size: previewSize), icon: icon, scale: scale, corner: corner)
+        let view = CornerPreviewView(
+            frame: NSRect(origin: .zero, size: previewSize),
+            icon: icon,
+            scale: scale,
+            corner: corner,
+            screenCornerRadius: screenCornerRadius
+        )
         view.onConfirm = { [weak self] in self?.onConfirm?() }
         contentView = view
     }
@@ -122,6 +132,12 @@ final class CornerPreviewPanel: NSPanel {
     }
 }
 
+/// SwiftUI background that never takes the mouse: clicks fall through to the card view.
+@available(macOS 26.0, *)
+private final class PassthroughHostingView<Content: View>: NSHostingView<Content> {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
 private final class CornerPreviewView: NSView {
     var onConfirm: (() -> Void)?
 
@@ -132,6 +148,8 @@ private final class CornerPreviewView: NSView {
     /// reads consistently with the icon it contains.
     private let visibleCornerRadius: CGFloat
     private let corner: Corner
+    /// In the glass theme the card is drawn by SwiftUI, so `shapeLayer` is never added.
+    private let isGlass: Bool
     private let shapeLayer = CAShapeLayer()
     private let iconView = NSImageView()
 
@@ -146,19 +164,34 @@ private final class CornerPreviewView: NSView {
             : NSColor(white: 0.98, alpha: 1)
     }
 
-    init(frame: NSRect, icon: NSImage?, scale: CGFloat, corner: Corner) {
+    init(frame: NSRect, icon: NSImage?, scale: CGFloat, corner: Corner, screenCornerRadius: CGFloat) {
         self.cornerRadius = 10 * scale
         self.visibleCornerRadius = 27.92 * scale
         self.corner = corner
+        self.isGlass = SettingsStore.shared.cardTheme == .glass
         super.init(frame: frame)
 
         wantsLayer = true
 
-        shapeLayer.strokeColor = NSColor.separatorColor.cgColor
-        shapeLayer.lineWidth = 1
-        shapeLayer.shadowOpacity = 0
-        layer?.addSublayer(shapeLayer)
-        updateFill()
+        if isGlass, #available(macOS 26.0, *) {
+            let background = PassthroughHostingView(rootView: GlassCardBackground(
+                corner: corner,
+                size: frame.width,
+                visibleFraction: CornerPreviewPanel.visibleFraction,
+                hiddenCornerRadius: cornerRadius,
+                visibleCornerRadius: visibleCornerRadius,
+                screenCornerRadius: screenCornerRadius
+            ))
+            background.frame = bounds
+            background.autoresizingMask = [.width, .height]
+            addSubview(background)
+        } else {
+            shapeLayer.strokeColor = NSColor.separatorColor.cgColor
+            shapeLayer.lineWidth = 1
+            shapeLayer.shadowOpacity = 0
+            layer?.addSublayer(shapeLayer)
+            updateFill()
+        }
 
         // macOS app icons ship with a faint drop shadow baked into the
         // artwork's transparent padding, meant to sit on top of the Dock's
@@ -194,6 +227,7 @@ private final class CornerPreviewView: NSView {
 
     override func layout() {
         super.layout()
+        guard !isGlass else { return }
         shapeLayer.frame = bounds
         shapeLayer.path = cardPath(in: bounds)
     }

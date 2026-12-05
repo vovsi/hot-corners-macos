@@ -74,7 +74,12 @@ final class CornerMonitor {
         guard let path = SettingsStore.shared.appPaths[corner] else { return }
         let icon = SettingsStore.shared.appIcon(for: corner)
 
-        let panel = CornerPreviewPanel(corner: corner, icon: icon, screenFrame: screen.frame)
+        let panel = CornerPreviewPanel(
+            corner: corner,
+            icon: icon,
+            screenFrame: screen.frame,
+            screenCornerRadius: ScreenCornerMask.topCornerRadius(of: screen)
+        )
         panel.onConfirm = { [weak self] in
             self?.launch(path: path)
             self?.suppressedCorner = corner

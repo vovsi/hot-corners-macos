@@ -23,12 +23,12 @@ struct SettingsView: View {
             Divider()
 
             Picker("Card theme", selection: $store.cardTheme) {
-                ForEach(CardTheme.allCases, id: \.self) { theme in
+                ForEach(CardTheme.available, id: \.self) { theme in
                     Text(theme.title).tag(theme)
                 }
             }
             .pickerStyle(.segmented)
-            .frame(width: 200)
+            .frame(width: 260)
 
             VStack(spacing: 4) {
                 Text("Card size")
