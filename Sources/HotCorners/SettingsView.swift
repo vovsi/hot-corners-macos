@@ -23,12 +23,12 @@ struct SettingsView: View {
             Divider()
 
             Picker("Card theme", selection: $store.cardTheme) {
-                ForEach(CardTheme.allCases, id: \.self) { theme in
+                ForEach(CardTheme.available, id: \.self) { theme in
                     Text(theme.title).tag(theme)
                 }
             }
             .pickerStyle(.segmented)
-            .frame(width: 200)
+            .frame(width: 260)
 
             VStack(spacing: 4) {
                 Text("Card size")
@@ -40,6 +40,18 @@ struct SettingsView: View {
                 }
             }
             .frame(width: 280)
+
+            if store.cardTheme == .glass {
+                VStack(spacing: 4) {
+                    Text("Bubble position")
+                    HStack {
+                        Text("On screen").foregroundStyle(.secondary).font(.caption)
+                        Slider(value: $store.bubbleShift, in: 0...1)
+                        Text("Into corner").foregroundStyle(.secondary).font(.caption)
+                    }
+                }
+                .frame(width: 280)
+            }
 
             Toggle("Round the bottom screen corners", isOn: $store.roundBottomCorners)
                 .help("Draws black corners at the bottom of every screen with the same radius macOS uses at the top.")
