@@ -5,20 +5,12 @@ import Combine
 enum CardTheme: String, CaseIterable {
     case light
     case dark
-    case glass
 
     var title: String {
         switch self {
         case .light: return "Light"
         case .dark: return "Dark"
-        case .glass: return "Transparent"
         }
-    }
-
-    /// Glass needs macOS 26 (Liquid Glass); older systems don't offer it.
-    static var available: [CardTheme] {
-        if #available(macOS 26.0, *) { return allCases }
-        return [.light, .dark]
     }
 }
 
@@ -55,7 +47,7 @@ final class SettingsStore: ObservableObject {
         }
         launchAtLogin = LoginItem.isEnabled
         if let raw = defaults.string(forKey: cardThemeKey), let theme = CardTheme(rawValue: raw) {
-            cardTheme = CardTheme.available.contains(theme) ? theme : .dark
+            cardTheme = theme
         }
         if defaults.object(forKey: cardScaleKey) != nil {
             cardScale = defaults.double(forKey: cardScaleKey)
