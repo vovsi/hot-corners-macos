@@ -1,68 +1,79 @@
-# Xangle for macOS
+<p align="center">
+  <img src="Resources/AppIcon.png" width="160" alt="Xangle icon">
+</p>
 
-A tiny menu bar utility that launches an app of your choice when you push the
-mouse cursor into a corner of the screen — classic "hot corners", but with
-any app you pick (not just Mission Control / Desktop).
+<h1 align="center">Xangle</h1>
 
-Works on Apple Silicon Macs (including M5 Pro) running macOS Tahoe (26) and
-newer.
+<p align="center">
+  Push the cursor into a screen corner — launch any app.
+</p>
 
-## Install (already built for you)
+---
 
-The app is already built and installed at:
+Xangle is a tiny macOS menu bar utility. Each of the four screen corners can
+hold an app of your choice: push the cursor into the corner, a small card with
+the app's icon slides out, click it and the app launches or comes to the front.
+Think of macOS hot corners, but for any app you pick, not just Mission Control
+or the Desktop.
 
-```
-/Applications/Xangle.app
-```
+- Lives in the menu bar, no Dock icon.
+- Card themes: Light, Dark and Glass (a Liquid Glass bubble, macOS 26+).
+- Adjustable card size and bubble position.
+- Optional rounded bottom screen corners, to match the top ones.
+- Launch at login.
+- Built-in updates from GitHub Releases.
+- No special permissions — it only reads the mouse position.
 
-Just open it:
+## Requirements
 
-1. Open **Finder → Applications**.
-2. Double-click **Xangle**.
-3. macOS may show a warning because the app isn't signed by an Apple
-   Developer account. If that happens: **right-click (or Control-click)**
-   the app → **Open** → click **Open** again in the dialog. You only need
-   to do this once.
-4. Look at the top-right menu bar — a small square icon appears. That means
-   it's running. There is **no Dock icon** for Xangle itself (it's a
-   background menu bar tool); apps that it launches for you will appear in
-   the Dock normally, like any other app.
+macOS 13 or newer. The Glass theme needs macOS 26 (Tahoe).
 
-## How to use it
+## Install
 
-1. Click the menu bar icon → **Settings…**
-2. For each corner (Top Left, Top Right, Bottom Left, Bottom Right), click
-   **Choose…** and pick an app from `/Applications`.
-3. Close the window. Now push your mouse into that screen corner and the
-   app will launch/activate.
-4. Optional: toggle **Launch Xangle at login** so it starts
-   automatically every time you log in.
-5. To stop it: menu bar icon → **Quit Xangle**.
-6. To remove a corner's app: **Settings…** → **Clear** next to that corner.
+1. Download `Xangle.zip` from the
+   [latest release](https://github.com/vovsi/hot-corners-macos/releases/latest)
+   and unzip it.
+2. Move **Xangle.app** to `/Applications` and open it.
+3. The app isn't signed with an Apple Developer ID, so macOS may block the
+   first launch. **Right-click (Control-click)** the app → **Open** → **Open**.
+   You only need to do this once.
+4. A small square icon appears in the menu bar — Xangle is running.
 
-## Notes
+## Usage
 
-- No special permissions (Accessibility, Input Monitoring, etc.) are
-  required — it only reads the mouse position.
-- There's a short cooldown (1 second) after triggering a corner so it
-  doesn't relaunch the app repeatedly while your cursor sits there.
-- Settings are stored per-user (`UserDefaults`), so each macOS account has
-  its own corner setup.
+1. Menu bar icon → **Settings…**
+2. For each corner (Top Left, Top Right, Bottom Left, Bottom Right) click
+   **Choose…** and pick an app. **Clear** removes it.
+3. Push the cursor into that corner and click the card that slides out.
+4. Optional: pick a card theme, size and bubble position, round the bottom
+   screen corners, or turn on **Launch Xangle at login**.
+
+After a launch the corner stays quiet until the cursor leaves it, so the card
+doesn't pop up again right away.
+
+## Updates
+
+Menu bar icon → **Check for Updates…** compares your build with the latest
+GitHub release and, if there's a newer one, downloads it, swaps the app in
+place and relaunches it.
 
 ## Uninstall
 
-1. Menu bar icon → **Quit Xangle**.
-2. If you enabled "Launch at login", untoggle it first (or just delete the
-   app — macOS removes the login item automatically).
+1. Turn off **Launch Xangle at login** in Settings (or skip this — macOS
+   drops the login item once the app is deleted).
+2. Menu bar icon → **Quit Xangle**.
 3. Delete `/Applications/Xangle.app`.
 
-## Rebuilding from source (optional, for developers)
+## Building from source
 
-Requires Xcode Command Line Tools (`xcode-select --install`).
+Requires Xcode Command Line Tools (`xcode-select --install`); building the
+Glass theme needs the macOS 26 SDK.
 
 ```bash
-./build.sh
+swift run      # build and run in place
+./build.sh     # release build -> dist/Xangle.app (ad-hoc signed) and dist/Xangle.zip
 ```
 
-This produces `dist/Xangle.app`, ad-hoc signs it, and you can copy it
-to `/Applications` yourself.
+The icon is drawn by `Resources/make_icon.py`
+(`python3 Resources/make_icon.py`, needs Pillow), which writes
+`Resources/AppIcon.png` and `Resources/AppIcon.icns`.
