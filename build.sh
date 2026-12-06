@@ -3,12 +3,12 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-APP_NAME="HotCorners"
-BUNDLE_NAME="Hot Corners.app"
+APP_NAME="Xangle"
+BUNDLE_NAME="Xangle.app"
 BUILD_DIR=".build/release"
 DIST_DIR="dist"
 BUNDLE_PATH="$DIST_DIR/$BUNDLE_NAME"
-ZIP_PATH="$DIST_DIR/HotCorners.zip"
+ZIP_PATH="$DIST_DIR/Xangle.zip"
 
 PUBLISH=false
 if [[ "${1:-}" == "--release" ]]; then
@@ -40,11 +40,11 @@ cat > "$BUNDLE_PATH/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Hot Corners</string>
+    <string>Xangle</string>
     <key>CFBundleDisplayName</key>
-    <string>Hot Corners</string>
+    <string>Xangle</string>
     <key>CFBundleIdentifier</key>
-    <string>com.local.hotcorners</string>
+    <string>com.local.xangle</string>
     <key>CFBundleVersion</key>
     <string>$BUILD_NUMBER</string>
     <key>CFBundleShortVersionString</key>

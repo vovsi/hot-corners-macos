@@ -54,6 +54,7 @@ final class SettingsStore: ObservableObject {
     private let bubbleShiftKey = "bubbleShift"
 
     private init() {
+        migrateLegacyDefaults()
         for corner in Corner.allCases {
             if let path = defaults.string(forKey: keyPrefix + corner.rawValue) {
                 appPaths[corner] = path
@@ -68,6 +69,23 @@ final class SettingsStore: ObservableObject {
         }
         roundBottomCorners = defaults.bool(forKey: roundBottomCornersKey)
         bubbleShift = defaults.double(forKey: bubbleShiftKey)
+    }
+
+    /// The app used to ship as "Hot Corners" (bundle id com.local.hotcorners);
+    /// carry its settings over once so the rename doesn't wipe them.
+    private func migrateLegacyDefaults() {
+        let migratedKey = "migratedFromHotCorners"
+        guard !defaults.bool(forKey: migratedKey) else { return }
+        defaults.set(true, forKey: migratedKey)
+
+        guard let legacy = UserDefaults(suiteName: "com.local.hotcorners") else { return }
+        var keys = Corner.allCases.map { keyPrefix + $0.rawValue }
+        keys += [cardThemeKey, cardScaleKey, roundBottomCornersKey, bubbleShiftKey]
+        for key in keys where defaults.object(forKey: key) == nil {
+            if let value = legacy.object(forKey: key) {
+                defaults.set(value, forKey: key)
+            }
+        }
     }
 
     func setApp(_ path: String?, for corner: Corner) {

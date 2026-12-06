@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "HotCorners",
+    name: "Xangle",
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(
-            name: "HotCorners",
-            path: "Sources/HotCorners"
+            name: "Xangle",
+            path: "Sources/Xangle"
         )
     ]
 )

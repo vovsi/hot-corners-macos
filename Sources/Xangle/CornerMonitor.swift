@@ -100,7 +100,7 @@ final class CornerMonitor {
         let url = URL(fileURLWithPath: path)
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) { _, error in
             if let error {
-                NSLog("HotCorners: failed to launch \(path): \(error)")
+                NSLog("Xangle: failed to launch \(path): \(error)")
             }
         }
     }

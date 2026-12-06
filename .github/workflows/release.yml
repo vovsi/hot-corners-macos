@@ -38,6 +38,6 @@ jobs:
             gh release delete "$TAG" --yes --cleanup-tag
           fi
 
-          gh release create "$TAG" dist/HotCorners.zip \
+          gh release create "$TAG" dist/Xangle.zip \
             --title "Build $BUILD_NUMBER · $SHORT" \
             --notes "$SUBJECT"

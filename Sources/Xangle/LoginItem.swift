@@ -18,7 +18,7 @@ enum LoginItem {
                 }
             }
         } catch {
-            NSLog("HotCorners: failed to update login item: \(error)")
+            NSLog("Xangle: failed to update login item: \(error)")
         }
     }
 }

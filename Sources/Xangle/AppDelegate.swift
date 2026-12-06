@@ -12,13 +12,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "square.dashed.inset.filled", accessibilityDescription: "Hot Corners")
+        statusItem.button?.image = NSImage(systemSymbolName: "square.dashed.inset.filled", accessibilityDescription: "Xangle")
 
         let menu = NSMenu()
         menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",")
         updateItem = menu.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Hot Corners", action: #selector(quit), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Xangle", action: #selector(quit), keyEquivalent: "q")
         for item in menu.items {
             item.target = self
         }
@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 defer: false
             )
             window.center()
-            window.title = "Hot Corners"
+            window.title = "Xangle"
             let hosting = NSHostingView(rootView: SettingsView())
             window.contentView = hosting
             window.setContentSize(hosting.fittingSize)
@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .success(.upToDate(let build)):
                 self.showAlert(
                     title: "You're up to date",
-                    message: "Hot Corners build \(build) is the latest version.",
+                    message: "Xangle build \(build) is the latest version.",
                     style: .informational
                 )
             case .success(.noReleases):

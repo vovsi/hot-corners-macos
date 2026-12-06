@@ -6,7 +6,7 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Hot Corners")
+            Text("Xangle")
                 .font(.title2).bold()
             Text("Pick an app to launch when you move the cursor into a screen corner.")
                 .font(.subheadline)
@@ -56,9 +56,9 @@ struct SettingsView: View {
             Toggle("Round the bottom screen corners", isOn: $store.roundBottomCorners)
                 .help("Draws black corners at the bottom of every screen with the same radius macOS uses at the top.")
 
-            Toggle("Launch Hot Corners at login", isOn: $store.launchAtLogin)
+            Toggle("Launch Xangle at login", isOn: $store.launchAtLogin)
 
-            Button("Quit Hot Corners") {
+            Button("Quit Xangle") {
                 NSApp.terminate(nil)
             }
             .foregroundStyle(.red)

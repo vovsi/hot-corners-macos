@@ -37,7 +37,7 @@ enum Updater {
             case .unknownLocalBuild: return "This build has no version stamp — rebuild it with build.sh."
             case .untrustedAsset: return "The release asset is not hosted on the expected repository."
             case .unpackFailed(let message): return "Could not unpack the update: \(message)"
-            case .appNotFoundInArchive: return "The downloaded archive did not contain Hot Corners.app."
+            case .appNotFoundInArchive: return "The downloaded archive did not contain Xangle.app."
             }
         }
     }
@@ -128,7 +128,7 @@ enum Updater {
 
             do {
                 let workDir = URL(fileURLWithPath: NSTemporaryDirectory())
-                    .appendingPathComponent("HotCornersUpdate-\(UUID().uuidString)")
+                    .appendingPathComponent("XangleUpdate-\(UUID().uuidString)")
                 let unpacked = workDir.appendingPathComponent("unpacked")
                 try FileManager.default.createDirectory(at: unpacked, withIntermediateDirectories: true)
 
@@ -170,16 +170,16 @@ enum Updater {
         let destination = Bundle.main.bundleURL
         let script = workDir.appendingPathComponent("install.sh")
 
-        // Paths travel through the environment so spaces in "Hot Corners.app" can't break quoting.
+        // Paths travel through the environment so spaces in the install path can't break quoting.
         let body = """
         #!/bin/sh
-        while kill -0 "$HC_PID" 2>/dev/null; do sleep 0.2; done
+        while kill -0 "$XA_PID" 2>/dev/null; do sleep 0.2; done
         sleep 0.3
-        rm -rf "$HC_DEST" || exit 1
-        /usr/bin/ditto "$HC_SRC" "$HC_DEST" || exit 1
-        /usr/bin/xattr -dr com.apple.quarantine "$HC_DEST" 2>/dev/null
-        /usr/bin/open "$HC_DEST"
-        rm -rf "$HC_TMP"
+        rm -rf "$XA_DEST" || exit 1
+        /usr/bin/ditto "$XA_SRC" "$XA_DEST" || exit 1
+        /usr/bin/xattr -dr com.apple.quarantine "$XA_DEST" 2>/dev/null
+        /usr/bin/open "$XA_DEST"
+        rm -rf "$XA_TMP"
         """
         try? body.write(to: script, atomically: true, encoding: .utf8)
 
@@ -187,10 +187,10 @@ enum Updater {
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
         process.arguments = [script.path]
         process.environment = [
-            "HC_PID": String(ProcessInfo.processInfo.processIdentifier),
-            "HC_SRC": newApp.path,
-            "HC_DEST": destination.path,
-            "HC_TMP": workDir.path,
+            "XA_PID": String(ProcessInfo.processInfo.processIdentifier),
+            "XA_SRC": newApp.path,
+            "XA_DEST": destination.path,
+            "XA_TMP": workDir.path,
         ]
         try? process.run()
 

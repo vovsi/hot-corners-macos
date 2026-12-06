@@ -4,16 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Hot Corners — a tiny macOS menu bar utility (no Dock icon, `LSUIElement`). Push the
+Xangle — a tiny macOS menu bar utility (no Dock icon, `LSUIElement`). Push the
 cursor into a screen corner and it launches a user-chosen app. Native AppKit + SwiftUI,
 Swift Package Manager, no external dependencies. Targets macOS 13+.
 
 ## Commands
 
 ```bash
-swift build                 # debug build, compiles Sources/HotCorners
+swift build                 # debug build, compiles Sources/Xangle
 swift run                   # build + run directly (menu bar icon appears)
-./build.sh                  # release build -> assembles & ad-hoc signs dist/Hot Corners.app
+./build.sh                  # release build -> assembles & ad-hoc signs dist/Xangle.app
 ```
 
 There are no automated tests and no lint config in this repo.
@@ -22,17 +22,17 @@ To try a change end-to-end, prefer `swift run` over the full `build.sh` bundling
 
 ## IMPORTANT: after editing Sources/, always redeploy the installed app
 
-The user runs this app from `/Applications/Hot Corners.app` (a login item, bundle id
-`com.local.hotcorners`), not from `swift run`. `swift run`/`swift build` alone only touches
+The user runs this app from `/Applications/Xangle.app` (a login item, bundle id
+`com.local.xangle`), not from `swift run`. `swift run`/`swift build` alone only touches
 `.build/` — it does **not** update the app the user actually sees running. After **any**
 change under `Sources/`, always finish with:
 
 ```bash
 ./build.sh
-pkill -f "Hot Corners"
-rm -rf "/Applications/Hot Corners.app"
-cp -R "dist/Hot Corners.app" "/Applications/Hot Corners.app"
-open "/Applications/Hot Corners.app"
+pkill -f "Xangle.app"
+rm -rf "/Applications/Xangle.app"
+cp -R "dist/Xangle.app" "/Applications/Xangle.app"
+open "/Applications/Xangle.app"
 ```
 
 Do this automatically, without waiting for the user to ask or to remind you the change
@@ -87,7 +87,7 @@ Force-show the panel from code and inspect it directly, without moving the mouse
 1. Temporarily add a debug branch to `AppDelegate.applicationDidFinishLaunching`, gated by an
    env var so it never ships:
    ```swift
-   if ProcessInfo.processInfo.environment["HOTCORNERS_DEBUG_PREVIEW"] != nil, let screen = NSScreen.main {
+   if ProcessInfo.processInfo.environment["XANGLE_DEBUG_PREVIEW"] != nil, let screen = NSScreen.main {
        let icon = NSWorkspace.shared.icon(forFile: "/Applications/Claude.app")
        let panel = CornerPreviewPanel(corner: .topLeft, icon: icon, screenFrame: screen.frame)
        NSApp.activate(ignoringOtherApps: true)
@@ -106,7 +106,7 @@ Force-show the panel from code and inspect it directly, without moving the mouse
    built after the debug branch was added) and launch it directly, backgrounded, with the env
    var set:
    ```bash
-   HOTCORNERS_DEBUG_PREVIEW=1 .build/debug/HotCorners &
+   XANGLE_DEBUG_PREVIEW=1 .build/debug/Xangle &
    DEBUG_PID=$!
    sleep 1.0   # let playIntroAnimation() (0.28s) finish
    ```
@@ -158,7 +158,7 @@ Force-show the panel from code and inspect it directly, without moving the mouse
    "
    ```
 6. Always remove the debug branch (and the `debugPanel` property) before the final redeploy —
-   `git diff Sources/HotCorners/AppDelegate.swift` should come back empty.
+   `git diff Sources/Xangle/AppDelegate.swift` should come back empty.
 
 ## Versioning & updates
 
@@ -169,7 +169,7 @@ There are no hand-written version numbers. `build.sh` derives everything from gi
 - `CFBundleShortVersionString` = the commit date (`YYYY.MM.DD`), shown in Finder.
 - `GitCommit` = the full SHA of the commit the binary was built from.
 
-`build.sh` also zips the bundle to `dist/HotCorners.zip`. Publishing is automatic:
+`build.sh` also zips the bundle to `dist/Xangle.zip`. Publishing is automatic:
 `.github/workflows/release.yml` runs on every push to `main` (skipping `.idea/` and `*.md`),
 builds on a macOS runner and publishes a release tagged `build-<N>` with that zip attached —
 about 35s end to end. So the release flow is just `git push`. `./build.sh --release` does the
@@ -184,9 +184,17 @@ unpacks with `ditto`, then writes a detached `/bin/sh` script that waits for the
 exit, swaps `Bundle.main.bundleURL` in place, and `open`s it again. A running bundle can't
 replace itself, hence the helper script.
 
+### Rename history
+
+The app was called "Hot Corners" (bundle id `com.local.hotcorners`) until it was renamed to
+Xangle. `SettingsStore.migrateLegacyDefaults()` copies the old domain's settings once. The
+GitHub repo deliberately stays `vovsi/hot-corners-macos`: already-installed builds only trust
+release assets under that path (`Updater.isTrusted`), so renaming the repo would break their
+update path.
+
 ## Architecture
 
-Everything lives in `Sources/HotCorners/`, one type per file:
+Everything lives in `Sources/Xangle/`, one type per file:
 
 - **main.swift** — entry point; creates `NSApplication`, sets `.accessory` activation policy
   (no Dock icon), assigns `AppDelegate`.
@@ -225,7 +233,7 @@ messaging/notification layer — it's a single shared observable store polled di
 ### Packaging
 
 `build.sh` is the only packaging path: it runs `swift build -c release`, hand-assembles
-`dist/Hot Corners.app/Contents/{MacOS,Info.plist}`, then ad-hoc code-signs the bundle
+`dist/Xangle.app/Contents/{MacOS,Info.plist}`, then ad-hoc code-signs the bundle
 (`codesign --force --deep --sign -`). There's no Xcode project — the app bundle's
-`Info.plist` (bundle id `com.local.hotcorners`, `LSUIElement=true`) is generated inline
+`Info.plist` (bundle id `com.local.xangle`, `LSUIElement=true`) is generated inline
 inside `build.sh`, not stored as a separate file.
