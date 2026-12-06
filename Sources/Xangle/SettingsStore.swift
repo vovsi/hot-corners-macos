@@ -32,12 +32,12 @@ final class SettingsStore: ObservableObject {
     @Published var cardTheme: CardTheme = .light {
         didSet { defaults.set(cardTheme.rawValue, forKey: cardThemeKey) }
     }
-    @Published var cardScale: Double = 1.0 {
+    @Published var cardScale: Double = SettingsStore.defaultCardScale {
         didSet { defaults.set(cardScale, forKey: cardScaleKey) }
     }
     /// Glass bubble only: 0 keeps it whole on screen a few points off the corner,
     /// 1 pushes it diagonally into the corner, partly past the screen edges.
-    @Published var bubbleShift: Double = 0 {
+    @Published var bubbleShift: Double = SettingsStore.defaultBubbleShift {
         didSet { defaults.set(bubbleShift, forKey: bubbleShiftKey) }
     }
     /// Draw black wedges over the bottom screen corners so they look rounded
@@ -45,6 +45,9 @@ final class SettingsStore: ObservableObject {
     @Published var roundBottomCorners: Bool = false {
         didSet { defaults.set(roundBottomCorners, forKey: roundBottomCornersKey) }
     }
+
+    static let defaultCardScale = 0.96
+    static let defaultBubbleShift = 0.71
 
     private let defaults = UserDefaults.standard
     private let keyPrefix = "corner.app."
@@ -68,7 +71,9 @@ final class SettingsStore: ObservableObject {
             cardScale = defaults.double(forKey: cardScaleKey)
         }
         roundBottomCorners = defaults.bool(forKey: roundBottomCornersKey)
-        bubbleShift = defaults.double(forKey: bubbleShiftKey)
+        if defaults.object(forKey: bubbleShiftKey) != nil {
+            bubbleShift = defaults.double(forKey: bubbleShiftKey)
+        }
     }
 
     /// The app used to ship as "Hot Corners" (bundle id com.local.hotcorners);
